@@ -1,15 +1,15 @@
 # Rapport TP 5 — MLflow et DVC (sentiment-app)
 
-**Étudiante :** Hafsa Boutayeb — EMSI Casablanca, IADATA 4A  · **Dépôt :** https://github.com/hafsaboutayeb/sentiment-app
+**Étudiantes :** Hafsa Boutayeb et Aya Soulaimane — EMSI Casablanca, IADATA 4A  · **Dépôt :** https://github.com/hafsaboutayeb/sentiment-app
 
 ## 1. Tableau des trois essais
 Jeu de démonstration : 290 avis (217 train / 73 test, découpage stratifié, graine 42).
 
 | n-gramme (`ngram_max`) | F1 macro (test) | Identifiant du run MLflow |
 |---|---|---|
-| 1 | 0,9070 | `<ID_RUN_NGRAM_1>` |
-| 2 (référence) | 0,9070 | `<ID_RUN_NGRAM_2>` |
-| 3 | 0,8939 | `<ID_RUN_NGRAM_3>` |
+| 1 | 0,9070 | `fc3a17ca421d4116b05bb90207c19aec` |
+| 2 (référence) | 0,9070 | `c53a0e033df54acba973f5967adbc722` |
+| 3 | 0,8939 | `7f7749c5b4184b329391a6082364efba` |
 
 *(Les identifiants sont affichés à la fin de `bash scripts/executer_tp5.sh` ou dans `mlflow ui`.)*
 
