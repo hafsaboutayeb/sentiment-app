@@ -1,24 +1,92 @@
-# sentiment-app — TP 5 : MLflow et DVC
+# sentiment-app : dépôt du binôme
 
-Classifieur de sentiment (TF-IDF + régression logistique) rendu traçable :
-**Git** (code) · **DVC** (données + pipeline) · **MLflow** (runs + registre).
+Application fil rouge du cours *Développement et déploiement d'applications intelligentes*.
+Ce dépôt grandit chaque semaine ; la semaine 1 met en place le cadrage et l'environnement. Rien n'est jeté.
 
 ## Démarrage rapide
-```bash
-python3 -m venv .venv && source .venv/bin/activate    # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
-bash scripts/executer_tp5.sh                           # rejoue tout le TP, un commit par étape
-```
-## Commandes principales
-| Action | Commande |
-|---|---|
-| Base MLflow | `export MLFLOW_TRACKING_URI=sqlite:///mlflow.db` |
-| Pipeline | `dvc repro` · `dvc dag` · `dvc metrics show` |
-| Expérience | `dvc exp run --set-param train.ngram_max=3` |
-| Interface MLflow | `mlflow ui --backend-store-uri "$MLFLOW_TRACKING_URI"` |
-| Promotion | `python src/promote.py` (code 0 = promu, 1 = refusé) |
-| Prédiction | `python src/predict.py "texte"` ou `--registre` |
-| MLflow Projects | `mlflow run . -e train -P ngram_max=3 --experiment-name sentiment-app --env-manager local` |
-| Tests | `pytest -q` (30 tests) |
 
-Les données (`data/demo_reviews.csv`) ne sont **pas** dans Git : seul `data/demo_reviews.csv.dvc` l'est.
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows PowerShell : .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Puis vérifiez :
+
+```bash
+python scripts/check_setup.py    # diagnostic lisible : versions, dossiers, Git, fiches
+pytest -q                        # les mêmes vérifications, sous forme de tests
+```
+
+**Au premier lancement, `pytest` affiche `3 failed, 31 passed, 4 skipped` : c'est normal.** Les trois échecs sont les fiches de cadrage encore vides, les quatre tests ignorés attendent que le dépôt Git existe. En fin de TP, la même commande affiche `38 passed`.
+
+Les scripts `scripts/setup.sh` (Linux, macOS, Git Bash) et `scripts/setup.ps1` (Windows) font l'installation et le diagnostic en une commande.
+
+## Par où commencer
+
+| Fichier | Quand le lire |
+| --- | --- |
+| `MARCHE-A-SUIVRE.md` | Pendant la séance : huit étapes, huit contrôles, les résultats attendus |
+| `TP1-ENONCE.md` | L'énoncé du TP : objectifs, livrables, grille de notation |
+| `TESTS.md` | La démarche de test en détail, et les trois états de référence |
+| `AIDE-GIT.md` | Les commandes Git du TP et la résolution d'un conflit |
+| `DEPANNAGE.md` | Quand quelque chose échoue |
+| `docs/cadrage/GRILLE-DE-DECISION.md` | Pendant la partie A, pour remplir les fiches |
+| `exemples/README.md` | Après le TP, pour voir à quoi ressembleront les semaines 2 et 5 |
+
+## Raccourcis
+
+Sous Linux, macOS et Git Bash, un `Makefile` évite de retaper les commandes :
+
+```bash
+make setup          # venv, dépendances, diagnostic
+make check          # diagnostic seul
+make test           # les 38 tests
+make test-cadrage   # les 12 tests des fiches
+make verif URL=https://github.com/<organisation>/sentiment-app.git
+make exemple-ml     # entraîne le modèle d'exemple (facultatif)
+make help           # la liste complète
+```
+
+## Paquet installable (TP6)
+
+Le projet se construit en roue et expose la commande `sentiment` :
+
+```bash
+pip install -r requirements-dev.txt
+python -m build --wheel
+pip install "dist/sentiment_app-0.6.0-py3-none-any.whl"
+sentiment --version
+```
+
+Le modèle n'est pas inclus dans la roue. Définissez `SENTIMENT_MODELE` vers un
+fichier `sentiment.joblib` avant d'utiliser `sentiment predict`, ou entraînez-le
+dans le dépôt avec `python src/train.py`. Pour lancer l'interface, installez
+l'extra `ui` (`pip install ".[ui]"`) puis utilisez `sentiment ui`.
+
+## Structure
+
+```text
+sentiment-app/
+├── README.md, MARCHE-A-SUIVRE.md, TP1-ENONCE.md, TESTS.md, AIDE-GIT.md, DEPANNAGE.md
+├── Makefile              # raccourcis (optionnel)
+├── requirements.txt      # dépendances du semestre, versions figées
+├── .gitignore, .env.example, .editorconfig, pytest.ini
+├── .vscode/              # interpréteur et tests préconfigurés
+├── sentiment_app/        # paquet installable et commande sentiment (semaine 6)
+├── api/                  # API FastAPI (semaine 3)
+├── data/                 # jeux de données (DVC à partir de la semaine 7)
+├── models/               # modèles entraînés (jamais dans Git)
+├── ui/                   # interface Streamlit (semaine 5)
+├── tests/                # tests pytest des TPs 1 à 6
+├── scripts/              # setup, diagnostic, création de fiche, init du dépôt, clone de vérification
+├── notebooks/            # variante Colab du TP1
+└── docs/cadrage/         # fiches de cadrage, exemple corrigé, grille, banque de cas
+```
+
+## Membres du binôme
+
+| Rôle | Nom | Identifiant GitHub | installation|
+| --- | --- | --- | --- |
+   | Membre A | Hafsa Boutayeb | @hafsaboutayeb5-png |  |
+   | Membre B | Aya Soulaimane | @ayasoulaimane |  |

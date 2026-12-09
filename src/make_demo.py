@@ -1,63 +1,101 @@
-"""Génère le jeu de données de démonstration (290 avis en français, reproductible)."""
+#!/usr/bin/env python
+"""Génère un jeu de démonstration d'avis en français, déterministe.
+
+290 avis : 80 nettement positifs, 80 nettement négatifs, 100 mitigés
+(le sentiment qui compte est celui qui conclut la phrase) et 30 neutres
+rattachés à la classe la plus proche. Les avis mitigés sont volontaires :
+ils font commettre au modèle quelques erreurs instructives.
+
+Usage : python src/make_demo.py
+Produit : data/demo_reviews.csv
+"""
+import csv
 import random
 from pathlib import Path
 
-import pandas as pd
+RACINE = Path(__file__).resolve().parents[1]
+SORTIE = RACINE / "data" / "demo_reviews.csv"
+GRAINE = 42
 
-SEED = 42
-N_POSITIF, N_NEGATIF, N_NEUTRE = 85, 85, 120  # total : 290
-SORTIE = Path(__file__).resolve().parent.parent / "data" / "demo_reviews.csv"
+POSITIFS = [
+    "Service impeccable et livraison en avance",
+    "Produit conforme à la description, très satisfait",
+    "Excellent rapport qualité prix",
+    "Emballage soigné et finitions propres",
+    "Prise en main immédiate, notice claire",
+    "Le vendeur a répondu en moins d'une heure",
+    "Je recommande sans hésiter",
+    "Solide, léger, exactement ce que je cherchais",
+]
+NEGATIFS = [
+    "Produit cassé à l'arrivée",
+    "Aucune réponse du service client",
+    "Commande jamais reçue et remboursement en attente",
+    "Se casse au bout de deux utilisations",
+    "Notice incompréhensible et pièces manquantes",
+    "Taille trop petite et retour payant",
+    "Application qui plante à chaque ouverture",
+    "Facture erronée, aucun geste commercial",
+]
+ATTENUATIONS = ["au début", "les premiers jours", "sur le papier", "à la livraison", "au déballage"]
+RETOURNEMENTS = ["mais finalement", "sauf que ensuite", "puis rapidement", "avant que", "jusqu'à ce que"]
+NEUTRES = [
+    "Reçu dans les délais annoncés",
+    "Conforme à la fiche produit",
+    "Rien de particulier à signaler",
+    "Usage standard, sans surprise",
+    "Livré, monté, utilisé",
+]
 
-SUJETS = ["Le film", "Le service", "Le produit", "La livraison", "Le restaurant",
-          "L'application", "L'hôtel", "Le livre", "Le support client", "La qualité"]
-ELOGES = ["est excellent", "est vraiment super", "est remarquable", "m'a enchanté",
-          "est parfait, je recommande", "dépasse mes attentes", "est très réussi",
-          "est top, bravo", "est agréable et efficace", "est une belle surprise"]
-CRITIQUES = ["est décevant", "est vraiment mauvais", "est nul, à éviter", "m'a déçu",
-             "est lent et peu fiable", "est en dessous de mes attentes", "est un échec total",
-             "est catastrophique", "est désagréable et cher", "est une mauvaise surprise"]
-FINS_POS = ["Je reviendrai.", "Merci !", "Franchement, bravo.", "", "Je le conseille.", "Très satisfait."]
-FINS_NEG = ["Je ne reviendrai pas.", "Dommage.", "Très déçu.", "", "Je ne le conseille pas.", "Perte de temps."]
-NEUTRES = ["est correct", "est moyen", "est passable", "est ni bon ni mauvais", "est dans la moyenne",
-           "est acceptable", "est banal", "est sans surprise"]
-LIENS = ["mais", "cependant", "même si", "toutefois"]
+
+def phrases_nettes(modeles, etiquette, nombre, rng):
+    suffixes = ["", ", vraiment", ", comme prévu", " pour ce prix", " cette fois"]
+    return [(f"{rng.choice(modeles)}{rng.choice(suffixes)}.", etiquette) for _ in range(nombre)]
 
 
-def generer(n_pos=N_POSITIF, n_neg=N_NEGATIF, n_neu=N_NEUTRE, seed=SEED):
-    """Retourne un DataFrame (texte, label) d'avis uniques. Les avis mixtes sont « neutre »."""
-    rng = random.Random(seed)
-    vus, lignes = set(), []
+def phrases_mitigees(nombre, rng):
+    """Deux moitiés opposées : l'étiquette suit la seconde, celle qui conclut."""
+    lignes = []
+    for i in range(nombre):
+        if i % 2 == 0:
+            debut, fin, etiquette = rng.choice(POSITIFS), rng.choice(NEGATIFS), "negative"
+        else:
+            debut, fin, etiquette = rng.choice(NEGATIFS), rng.choice(POSITIFS), "positive"
+        lignes.append((f"{debut} {rng.choice(ATTENUATIONS)}, {rng.choice(RETOURNEMENTS)} {fin.lower()}.", etiquette))
+    return lignes
 
-    def ajouter(texte, label):
-        texte = " ".join(texte.split())
-        if texte in vus:
-            return False
-        vus.add(texte)
-        lignes.append((texte, label))
-        return True
 
-    def produire(n, label, fabrique):
-        compte = 0
-        while compte < n:
-            compte += ajouter(fabrique(), label)
+def phrases_neutres(nombre, rng):
+    lignes = []
+    for i in range(nombre):
+        base = rng.choice(NEUTRES)
+        if i % 2 == 0:
+            lignes.append((f"{base}, {rng.choice(POSITIFS).lower()}.", "positive"))
+        else:
+            lignes.append((f"{base}, {rng.choice(NEGATIFS).lower()}.", "negative"))
+    return lignes
 
-    produire(n_pos, "positif", lambda: f"{rng.choice(SUJETS)} {rng.choice(ELOGES)}. {rng.choice(FINS_POS)}")
-    produire(n_neg, "négatif", lambda: f"{rng.choice(SUJETS)} {rng.choice(CRITIQUES)}. {rng.choice(FINS_NEG)}")
-    n_simples = n_neu // 3
-    produire(n_simples, "neutre", lambda: f"{rng.choice(SUJETS)} {rng.choice(NEUTRES)}. {rng.choice(FINS_POS + FINS_NEG)}")
-    produire(n_neu - n_simples, "neutre", lambda: (
-        f"{rng.choice(SUJETS)} {rng.choice(ELOGES)}, {rng.choice(LIENS)} "
-        f"{rng.choice(SUJETS).lower()} {rng.choice(CRITIQUES)}."))
+
+def main() -> int:
+    rng = random.Random(GRAINE)
+    lignes = (
+        phrases_nettes(POSITIFS, "positive", 80, rng)
+        + phrases_nettes(NEGATIFS, "negative", 80, rng)
+        + phrases_mitigees(100, rng)
+        + phrases_neutres(30, rng)
+    )
     rng.shuffle(lignes)
-    return pd.DataFrame(lignes, columns=["texte", "label"])
-
-
-def main():
     SORTIE.parent.mkdir(parents=True, exist_ok=True)
-    df = generer()
-    df.to_csv(SORTIE, index=False)
-    print(f"{len(df)} avis écrits dans {SORTIE}")
+    with SORTIE.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["review", "label"])
+        w.writerows(lignes)
+    positifs = sum(1 for _, e in lignes if e == "positive")
+    print(f"{len(lignes)} avis écrits dans {SORTIE.relative_to(RACINE)}")
+    print(f"  {positifs} positifs, {len(lignes) - positifs} négatifs")
+    print("  dont 100 avis mitigés et 30 neutres, volontairement difficiles")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
