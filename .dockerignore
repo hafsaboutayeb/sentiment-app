@@ -1,0 +1,24 @@
+# Contexte de build : on n'envoie à Docker que ce qui est utile (TP6)
+.git
+.dvc
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.hypothesis
+.mypy_cache
+.ruff_cache
+.env
+models/
+# Exception pour l'extension (Dockerfile.autonome) : seul ce fichier entre dans le contexte
+!models/sentiment.joblib
+data/
+tests/
+*.md
+docs/
+etapes/
+mlruns/
+mlflow.db
+docker-compose*.yml
+Dockerfile*
