@@ -1,6 +1,6 @@
 # Rapport de TP6 : conteneuriser l'API et la déployer avec Docker Compose
 
-Binôme : ............................................   Date : ....................
+Binôme :hafsa boutayeb et soulaimane aya  Date : 11/12/2026
 
 Remplissez ce fichier au fil du TP (contrôles T3 à T12). Les valeurs servent à répondre aux questions de la fin.
 
@@ -75,6 +75,5 @@ Première tentative : échec `COPY failed: file not found in build context`, car
 ## 6. Répartition du travail
 
 | Membre | Contributions |
-|---|---|
-| | |
-| | |
+| Hafsa | Dockerfile (3 versions), docker-compose.yml, .dockerignore, configuration MODEL_PATH, tests et test de réception, push GitHub |
+| Aya | Mesures de build (taille, cache), rapport, réponses aux questions Q1 à Q5, extension (image autonome) |
