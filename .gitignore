@@ -40,3 +40,8 @@ htmlcov/
 
 # TP5
 !data/avis_exemple.csv
+data/chroma/
+
+# TP7 : le corpus et le jeu d evaluation sont versionnes, l index non
+!data/corpus/
+!data/eval/

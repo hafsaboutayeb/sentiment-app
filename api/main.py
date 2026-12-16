@@ -1,4 +1,4 @@
-﻿"""API REST du classifier de sentiment (TP3).
+"""API REST du classifier de sentiment (TP3).
 
 Lancer : uvicorn api.main:app --reload
 Doc    : http://localhost:8000/docs
@@ -10,7 +10,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.model import load_model
+from api.rag_router import router as rag_router
 from api.schemas import HealthResponse, PredictRequest, PredictResponse
+from rag.generate import RagPipeline
 from sentiment_app import __version__
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -23,6 +25,7 @@ async def lifespan(app: FastAPI):
     logger.info("Démarrage de l'API...")
     app.state.classifier = load_model()
     logger.info("Modèle chargé avec succès : %s", app.state.classifier.model_name)
+    app.state.rag = RagPipeline()
     yield
     logger.info("Arrêt de l'API")
 
@@ -33,6 +36,7 @@ app = FastAPI(
     version=__version__,
     lifespan=lifespan,
 )
+app.include_router(rag_router)
 
 # CORS : indispensable pour un frontend web (TP5). En production, lister les domaines autorisés.
 app.add_middleware(
