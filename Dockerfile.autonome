@@ -1,0 +1,8 @@
+# Extension (bonus) : image AUTONOME qui embarque le modèle, sans volume.
+# Construction (après `docker compose build api`) :
+#   docker build -f Dockerfile.autonome -t sentiment-api:autonome .
+FROM sentiment-api:tp6
+
+# Le fichier appartient à appuser (l'utilisateur non root de l'image de base).
+# Le dossier /models est créé par COPY ; seul le fichier du modèle est copié.
+COPY --chown=appuser:appuser models/sentiment.joblib /models/sentiment.joblib
